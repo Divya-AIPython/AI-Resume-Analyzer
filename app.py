@@ -1,120 +1,236 @@
+import os
 import streamlit as st
 
+# Standard Modules
+from modules.ats_guidelines import show_ats_guidelines
 from modules.resume_upload import upload_resume
-from modules.pdf_extractor import extract_text_from_pdf
+from modules.resume_extractor import extract_text_from_pdf
 from modules.resume_service import save_resume
 from modules.skill_extractor import extract_skills
-from modules.job_description import get_job_description
 from modules.text_cleaner import clean_resume_text
 from modules.email_extractor import extract_email
 from modules.phone_extractor import extract_phone
 from modules.ats_score import calculate_ats_score
+from modules.ai_suggestions import get_ai_suggestions_stream
+from modules.formatting_checker import check_resume_formatting
+from modules.resume_health import check_resume_health
+from modules.resume_sections import check_resume_sections
+from modules.dashboard import ats_gauge, skill_pie_chart
+from modules.job_description import get_job_description
 from utils.file_utils import save_uploaded_file
 
+# -----------------------------------------------------
+# Page Setup
+# -----------------------------------------------------
 st.set_page_config(
     page_title="AI Resume Analyzer",
     page_icon="📄",
     layout="wide"
 )
 
+if os.path.exists("styles.css"):
+    with open("styles.css") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
+# -----------------------------------------------------
+# Header
+# -----------------------------------------------------
+st.markdown("""
+<div style="
+background: linear-gradient(135deg, #0EA5E9, #06B6D4, #14B8A6);
+padding:28px;
+border-radius:16px;
+text-align:center;
+color:white;
+box-shadow:0px 6px 20px rgba(0,0,0,0.15);
+margin-bottom:25px;
+">
+<h1 style="margin:0;">📄 AI Resume Analyzer</h1>
+<h4 style="margin-top:5px; opacity:0.9;">Analyze • Improve • Get Interview Ready</h4>
+</div>
+""", unsafe_allow_html=True)
+
+st.write("")
+
+# -----------------------------------------------------
+# Inputs Section
+# -----------------------------------------------------
+st.subheader("📄 Upload Resume")
+st.caption("📌 Supported format: **PDF** | File size: **Maximum 5 MB**")
 uploaded_file = upload_resume()
+
+if uploaded_file is not None and uploaded_file.size > 5 * 1024 * 1024:
+    st.error("❌ File size exceeds 5 MB. Please upload a smaller file.")
+    st.stop()
+
+st.subheader("📋 Paste Job Description")
 job_description = get_job_description()
 
-if uploaded_file:
+analyze = st.button("🚀 Analyze Resume", type="primary", use_container_width=True)
 
+# -----------------------------------------------------
+# Main Execution Logic (Job Description is Optional)
+# -----------------------------------------------------
+if uploaded_file and analyze:
+    # 1. File Handling & Extraction
     file_path = save_uploaded_file(uploaded_file)
-
     extracted_text = extract_text_from_pdf(file_path)
-
     cleaned_text = clean_resume_text(extracted_text)
 
+    # 2. Extract Key Details
     email = extract_email(cleaned_text)
     phone = extract_phone(cleaned_text)
-
     resume_skills = extract_skills(cleaned_text)
-    jd_skills = extract_skills(job_description)
 
-    score, matching_skills, missing_skills = calculate_ats_score(
+    # Check if job description was provided or left blank
+    if job_description and job_description.strip():
+        jd_skills = extract_skills(job_description)
+    else:
+        jd_skills = []
+        job_description = "General ATS Resume Review (No specific job description provided)."
+
+    # 3. Diagnostic Checks
+    section_score, found_sections, missing_sections = check_resume_sections(cleaned_text)
+    health_report = check_resume_health(cleaned_text)
+    formatting_score, formatting_report = check_resume_formatting(cleaned_text)
+
+    # 4. ATS Score Calculation
+    (
+        overall_score,
+        breakdown,
+        completeness_breakdown,
+        matching_skills,
+        missing_skills
+    ) = calculate_ats_score(
         resume_skills,
-        jd_skills
+        jd_skills,
+        section_score,
+        health_report,
+        formatting_score
     )
 
-    save_resume(
-        uploaded_file.name,
-        cleaned_text
-    )
+    # 5. Database Logging
+    save_resume(uploaded_file.name, cleaned_text)
 
-    st.success("✅ Resume analyzed successfully!")
+    st.success("✅ Analysis Complete!")
 
+    # -----------------------------------------------------
+    # SECTION 1: Candidate Contact Info & Overall ATS Match
+    # -----------------------------------------------------
     col1, col2 = st.columns(2)
 
     with col1:
-        st.subheader("📌 Candidate Information")
-        st.write(f"📧 **Email:** {email}")
-        st.write(f"📱 **Phone:** {phone}")
+        st.subheader("👤 Candidate Contact Information")
+        with st.container(border=True, height=140):
+            st.write(f"**📧 Email:** {email}")
+            st.write(f"**📱 Phone:** {phone}")
 
     with col2:
-        st.subheader("📊 ATS Score")
-        st.metric("Compatibility", f"{score}%")
-        st.progress(score)
+        st.subheader("📊 Overall ATS Match")
+        with st.container(border=True, height=140):
+            st.markdown(f"<h1 style='text-align:center; color:#0EA5E9; margin:0; line-height:1;'>{overall_score}%</h1>", unsafe_allow_html=True)
+            st.write("")
+            st.progress(overall_score / 100)
 
-        if score >= 80:
-            st.success("Excellent Resume Match")
-        elif score >= 60:
-            st.warning("Good Match - Some Improvements Needed")
-        else:
-            st.error("Low Match - Improve Your Resume")
+    st.divider()
+   # Determine if this is a general review or targeted job description match
+    is_general_review = "General ATS Resume Review" in job_description
+
+    # -----------------------------------------------------
+    # SECTION 2: Visual Analytics Dashboard
+    # -----------------------------------------------------
+    st.subheader("📈 Visual Analytics Dashboard")
+    d_col1, d_col2 = st.columns(2)
+
+    with d_col1:
+        with st.container(border=True, height=340):
+            st.plotly_chart(ats_gauge(overall_score), width="stretch")
+
+    # Only show skill pie chart if a target job description was provided
+    if not is_general_review:
+        with d_col2:
+            with st.container(border=True, height=340):
+                st.plotly_chart(skill_pie_chart(matching_skills, missing_skills), width="stretch")
+    else:
+        with d_col2:
+            with st.container(border=True, height=340):
+                st.markdown("### 📊 Skill Analysis")
+                st.info("ℹ️ Paste a job description above to unlock specific skill matching and gap analysis charts.")
+
+    # -----------------------------------------------------
+    # SECTION 3: Skill Breakdown (Matching vs Missing)
+    # -----------------------------------------------------
+    if not is_general_review:
+        st.subheader("🛠 Skill Breakdown")
+        s_col1, s_col2 = st.columns(2)
+
+        with s_col1:
+            with st.container(border=True, height=160):
+                st.markdown("### ✅ Matching Skills")
+                st.write(", ".join([s.title() for s in matching_skills]) if matching_skills else "None found")
+
+        with s_col2:
+            with st.container(border=True, height=160):
+                st.markdown("### ❌ Missing Skills")
+                st.write(", ".join([s.title() for s in missing_skills]) if missing_skills else "None! Great match.")
+
+        st.divider()
+    # -----------------------------------------------------
+    # SECTION 4: Diagnostics & Formatting Quality
+    # -----------------------------------------------------
+    st.subheader("🩺 Diagnostics & Formatting Quality")
+    b_col1, b_col2 = st.columns(2)
+
+    with b_col1:
+        with st.container(border=True, height=400):
+            st.markdown("### 🏥 Resume Section Checks")
+            for item, exists in health_report.items():
+                status = "✅ Present" if exists else "❌ Missing"
+                st.write(f"**{item}:** {status}")
+
+    with b_col2:
+        with st.container(border=True, height=400):
+            st.markdown(f"### 🖌 Formatting Score: {formatting_score}/10")
+            for check_name, (passed, msg) in formatting_report.items():
+                icon = "✅" if passed else "⚠️"
+                st.write(f"{icon} **{check_name}:** {msg}")
 
     st.divider()
 
-    col3, col4 = st.columns(2)
+    # -----------------------------------------------------
+    # SECTION 5: Gemini AI Recommendations (Streaming)
+    # -----------------------------------------------------
+    st.subheader("🤖 Gemini AI Recommendations")
 
-    with col3:
-        st.subheader("🛠 Resume Skills")
-
-        if resume_skills:
-            for skill in resume_skills:
-                st.write(f"✅ {skill}")
-        else:
-            st.warning("No skills detected.")
-
-    with col4:
-        st.subheader("📋 Job Description Skills")
-
-        if jd_skills:
-            for skill in jd_skills:
-                st.write(f"✅ {skill}")
-        else:
-            st.warning("No skills detected.")
-
-    st.divider()
-
-    col5, col6 = st.columns(2)
-
-    with col5:
-        st.subheader("✅ Matching Skills")
-
-        if matching_skills:
-            for skill in matching_skills:
-                st.success(skill.title())
-        else:
-            st.warning("No matching skills found.")
-
-    with col6:
-        st.subheader("❌ Missing Skills")
-
-        if missing_skills:
-            for skill in missing_skills:
-                st.error(skill.title())
-        else:
-            st.success("No missing skills!")
-
-    st.divider()
-
-    with st.expander("📄 View Extracted Resume Text"):
-        st.text_area(
-            "Resume Content",
-            cleaned_text,
-            height=350
+    with st.container(border=True):
+        st.write_stream(
+            get_ai_suggestions_stream(
+                cleaned_text, 
+                job_description, 
+                missing_skills
+            )
         )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # SECTION 6: ATS Guidelines
+    # -----------------------------------------------------
+    st.subheader("📘 ATS Guidelines & Best Practices")
+    guidelines = show_ats_guidelines()
+    with st.expander("Expand ATS Tips & Rules"):
+        st.markdown("#### ✅ Do's")
+        for item in guidelines.get("dos", []):
+            st.write(f"- {item}")
+        st.markdown("#### ❌ Don'ts")
+        for item in guidelines.get("donts", []):
+            st.write(f"- {item}")
+        if "tips" in guidelines:
+            st.markdown("#### 💡 Extra Tips")
+            for item in guidelines["tips"]:
+                st.write(f"- {item}")
+
+elif not uploaded_file and analyze:
+    st.info("📄 Please upload your Resume to continue.")
+else:
+    st.info("👋 Upload a resume above and click **Analyze Resume** to begin (Job description is optional)!")

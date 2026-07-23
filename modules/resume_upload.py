@@ -1,21 +1,8 @@
 import streamlit as st
 
-
 def upload_resume():
-    """
-    Displays the resume upload widget.
-    Returns the uploaded PDF file.
-    """
-
-    st.title("📄 AI Resume Analyzer")
-
-    st.write(
-        "Upload your resume and compare it against a job description."
+    return st.file_uploader(
+        "Upload your resume",
+        type=["pdf"],
+        help="Maximum file size limit is 5 MB."
     )
-
-    uploaded_file = st.file_uploader(
-        "Upload Resume (PDF)",
-        type=["pdf"]
-    )
-
-    return uploaded_file
