@@ -1,5 +1,11 @@
 # 🚀 AI-Resume-Analyzer
 
+![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)
+![Streamlit](https://img.shields.io/badge/Streamlit-Latest-FF4B4B?logo=streamlit)
+![MySQL](https://img.shields.io/badge/MySQL-Aiven%20Cloud-4479A1?logo=mysql)
+![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?logo=plotly)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 An intelligent, full-stack web application built with **Streamlit** and **Python** designed to help job seekers optimize their resumes, match job descriptions, and evaluate ATS compatibility with deep data insights.
 
 
@@ -115,7 +121,7 @@ streamlit run app.py
 ```
 ## Screenshots
 
-![login](screenshots/analyzer_login page.png)
+![login](screenshots/analyzer_login_page.png)
 ![dashboard](screenshots/App_1.png)
 ![Analysis](screenshots/App_2.png)
 ![ATS score](screenshots/App_3.png)
