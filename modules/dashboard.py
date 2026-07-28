@@ -40,8 +40,19 @@ def ats_gauge(score):
 
 def skill_pie_chart(matching_skills, missing_skills):
     """Generates an interactive Donut Chart for Skill Distribution."""
-    labels = ['Matching Skills', 'Missing Skills']
-    values = [len(matching_skills), len(missing_skills)]
+    match_count = len(matching_skills)
+    miss_count = len(missing_skills)
+    total = match_count + miss_count
+    
+    # Calculate percentages for the legend labels
+    match_pct = (match_count / total * 100) if total > 0 else 0
+    miss_pct = (miss_count / total * 100) if total > 0 else 0
+
+    labels = [
+        f"Matching Skills: {match_count} ({match_pct:.0f}%)", 
+        f"Missing Skills: {miss_count} ({miss_pct:.0f}%)"
+    ]
+    values = [match_count, miss_count]
     
     # Handle zero skills edge case
     if sum(values) == 0:
@@ -54,7 +65,7 @@ def skill_pie_chart(matching_skills, missing_skills):
         values=values,
         hole=0.6,
         marker=dict(colors=colors, line=dict(color='#FFFFFF', width=2)),
-        textinfo='percent+label',
+        textinfo='none',        # Removes all text/percentages from around the chart
         hoverinfo='label+value',
         insidetextorientation='radial'
     )])
@@ -62,8 +73,8 @@ def skill_pie_chart(matching_skills, missing_skills):
     fig.update_layout(
         title={'text': "Skill Compatibility Breakdown", 'y': 0.95, 'x': 0.5, 'xanchor': 'center', 'font': {'size': 18, 'color': '#64748B'}},
         showlegend=True,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
-        margin=dict(l=20, r=20, t=50, b=30),
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5),
+        margin=dict(l=20, r=20, t=50, b=40),
         height=280,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)"

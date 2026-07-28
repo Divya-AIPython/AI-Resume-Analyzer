@@ -18,7 +18,13 @@ from modules.resume_sections import check_resume_sections
 from modules.dashboard import ats_gauge, skill_pie_chart
 from modules.job_description import get_job_description
 from utils.file_utils import save_uploaded_file
+from modules.auth import register_user, authenticate_user
+from dotenv import load_dotenv
 
+load_dotenv()
+
+with open("styles.css") as f:
+    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 # -----------------------------------------------------
 # Page Setup
 # -----------------------------------------------------
@@ -27,6 +33,116 @@ st.set_page_config(
     page_icon="📄",
     layout="wide"
 )
+# Initialize session states
+if "logged_in" not in st.session_state:
+    st.session_state["logged_in"] = False
+if "user_id" not in st.session_state:
+    st.session_state["user_id"] = None
+if "username" not in st.session_state:
+    st.session_state["username"] = None
+if "signup_error" not in st.session_state:
+    st.session_state["signup_error"] = ""
+if "signup_success_msg" not in st.session_state:
+    st.session_state["signup_success_msg"] = ""
+
+# Check if we need to clear form inputs on reload
+if "clear_signup_form" in st.session_state and st.session_state["clear_signup_form"]:
+    st.session_state["signup_user_box"] = ""
+    st.session_state["signup_pass_box"] = ""
+    st.session_state["clear_signup_form"] = False
+
+# Modern Custom Styling to fix alignment and top padding
+st.markdown("""
+    <style>
+    .block-container {
+        padding-top: 3rem !important;
+    }
+    </style>
+""", unsafe_allow_html=True)
+if not st.session_state["logged_in"]:
+    col1, col2, col3 = st.columns([1, 1.2, 1])
+    
+    with col2:
+        st.markdown("<h2 style='text-align: center;'>📄 AI Resume Analyzer</h2>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align: center; color: gray;'>Please log in or create an account to continue.</p>", unsafe_allow_html=True)
+        
+        tab1, tab2 = st.tabs(["🔑 Log In", "📝 Sign Up"])
+        
+        with tab1:
+            st.markdown("<br>", unsafe_allow_html=True)
+            login_username = st.text_input("Username", key="login_user_box")
+            login_password = st.text_input("Password", type="password", key="login_pass_box")
+            
+            st.markdown("<br>", unsafe_allow_html=True)
+            if st.button("Log In", use_container_width=True):
+                if login_username and login_password:
+                    success, message, user_id = authenticate_user(login_username, login_password)
+                    if success:
+                        st.session_state["logged_in"] = True
+                        st.session_state["user_id"] = user_id
+                        st.session_state["username"] = login_username
+                        st.rerun()
+                    else:
+                        st.error(message)
+                else:
+                    st.warning("Please fill in all fields.")
+                    
+        with tab2:
+            st.markdown("<br>", unsafe_allow_html=True)
+            
+            def clear_error():
+                st.session_state["signup_error"] = ""
+
+            signup_username = st.text_input("Choose a Username", key="signup_user_box", on_change=clear_error)
+            
+            if st.session_state["signup_error"] and "already exists" in st.session_state["signup_error"]:
+                st.error(st.session_state["signup_error"])
+            
+            signup_password = st.text_input("Choose a Password", type="password", key="signup_pass_box", on_change=clear_error)
+            
+            st.caption(
+                "🔒 **Password Requirements:** Min 8 chars, 1 uppercase, 1 lowercase, 1 number, and 1 special character."
+            )
+            
+            if st.session_state["signup_error"] and "already exists" not in st.session_state["signup_error"]:
+                st.error(st.session_state["signup_error"])
+                
+            if st.session_state["signup_success_msg"]:
+                st.success(st.session_state["signup_success_msg"])
+
+            st.markdown("<br>", unsafe_allow_html=True)
+            if st.button("Create Account", use_container_width=True):
+                if signup_username and signup_password:
+                    success, message = register_user(signup_username, signup_password)
+                    if success:
+                        st.session_state["clear_signup_form"] = True
+                        st.session_state["signup_error"] = ""
+                        st.session_state["signup_success_msg"] = message
+                        st.rerun()
+                    else:
+                        st.session_state["signup_success_msg"] = ""
+                        st.session_state["signup_error"] = message
+                        st.rerun()
+                else:
+                    st.warning("Please fill in all fields.")
+                    
+    st.stop()
+
+# -----------------------------------------------------
+# MAIN APP (Loads only after successful login)
+# -----------------------------------------------------
+st.sidebar.success(f"Logged in as: **{st.session_state['username']}**")
+if st.sidebar.button("Log Out"):
+    st.session_state["logged_in"] = False
+    st.session_state["user_id"] = None
+    st.session_state["username"] = None
+    st.rerun()
+
+st.markdown("<br>", unsafe_allow_html=True)
+st.markdown(f"👋 Welcome back, **{st.session_state['username']}**! Welcome to your personalized resume analysis workspace!")
+
+# --- Put the rest of your existing app.py code below this point ---
+
 
 if os.path.exists("styles.css"):
     with open("styles.css") as f:
@@ -66,7 +182,12 @@ if uploaded_file is not None and uploaded_file.size > 5 * 1024 * 1024:
 st.subheader("📋 Paste Job Description")
 job_description = get_job_description()
 
-analyze = st.button("🚀 Analyze Resume", type="primary", use_container_width=True)
+# Define 'analyze' by capturing the button click
+analyze = st.button("Analyze Resume 🚀", type="primary",use_container_width=True)
+
+if uploaded_file and analyze:
+    with st.spinner("Analyzing resume against job description... Please wait ⏳"):
+        pass
 
 # -----------------------------------------------------
 # Main Execution Logic (Job Description is Optional)
