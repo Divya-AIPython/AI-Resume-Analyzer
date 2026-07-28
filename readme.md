@@ -1,4 +1,4 @@
-# 🚀 AI-Resume-Analyzer
+#  AI-Resume-Analyzer
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Latest-FF4B4B?logo=streamlit)
@@ -9,25 +9,25 @@
 An intelligent, full-stack web application built with **Streamlit** and **Python** designed to help job seekers optimize their resumes, match job descriptions, and evaluate ATS compatibility with deep data insights.
 
 
-## 📖 Overview
+##  Overview
 In today’s competitive job market, companies utilize Applicant Tracking Systems (ATS) to filter resumes before a human ever sees them. Many qualified candidates get rejected simply due to poor formatting or missing keywords. **AI-Resume-Analyzer** bridges this gap by acting as an intelligent career companion, providing deep diagnostic insights, ATS scoring, and targeted skill enhancements to help users stand out to recruiters.
 
 
-## 🎯 Problem Statement
+##  Problem Statement
 Job seekers frequently struggle with:
 * **ATS Rejection:** Resumes getting automatically filtered out due to a lack of keyword optimization or improper document structure.
 * **Lack of Actionable Feedback:** General rejection emails or confusion over why a resume is not performing well.
 * **Manual Customization Fatigue:** Difficulty tailoring resumes efficiently for different job descriptions.
 
 
-## 🎯 Objectives
+##  Objectives
 * To build an automated evaluation tool that calculates a clear ATS compatibility score.
 * To parse unstructured PDF resumes accurately and extract essential sections (skills, experience, education).
 * To provide precise skill-matching insights against custom job descriptions.
 * To deliver actionable suggestions and structural recommendations to improve recruiter visibility.
 
 
-## ✨ Key Features
+##  Key Features
 * **Secure Authentication:** User sign-up and login system backed by a MySQL database with strict password validation.
 * **AI-Powered Resume Parsing:** Extracts contact information, skills, experience, and education from uploaded PDF resumes.
 * **ATS Score Evaluation:** Analyzes resume structure and content to provide a comprehensive Applicant Tracking System (ATS) score.
@@ -36,7 +36,7 @@ Job seekers frequently struggle with:
 * **Interactive Visualizations:** Uses Plotly to render clear performance metrics and resume section statistics.
 
 
-## 🔄 System Workflow
+##  System Workflow
 1. **User Authentication:** The user logs in or registers securely using the MySQL-backed authentication system.
 2. **Resume Upload:** The user uploads their resume in PDF format.
 3. **Data Extraction:** PyPDF2/pdfplumber parses the document text, breaking it down into structured sections (skills, experience, etc.).
@@ -45,7 +45,7 @@ Job seekers frequently struggle with:
 6. **Reporting & Feedback:** Interactive dashboards and charts render actionable insights and improvement suggestions.
 
 
-## 🛠️ Technologies Used
+##  Technologies Used
 * **Frontend & UI:** Streamlit, Custom CSS (`styles.css`)
 * **Backend & Logic:** Python
 * **Database:** MySQL (Cloud-hosted via Aiven (Free Tier))
@@ -53,7 +53,7 @@ Job seekers frequently struggle with:
 * **Visualization:** Plotly
 * **API:** Google Gemini API
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 AI-Resume-Analyzer/
@@ -73,7 +73,7 @@ AI-Resume-Analyzer/
 - MySQL Server
 - Git
 
-## ⚙️How to Run
+## How to Run
 
 Follow these steps to run the project locally on your machine:
 
@@ -121,37 +121,32 @@ streamlit run app.py
 ```
 ## Screenshots
 
-![login](screenshots/analyzer_login_page.png)
-![dashboard](screenshots/App_1.png)
-![Analysis](screenshots/App_2.png)
-![ATS score](screenshots/App_3.png)
-![Resume Health](screenshots/App_4.png)
-![AI Suggestions](screenshots/App_5.png)
-![Tips](screenshots/App_6.png)
+![sign up](screenshots/p1.png)
+![login](screenshots/p2.png)
+![App resume upload](screenshots/p3.png)
+![App job description](screenshots/p4.png)
 
-
-## 🔮 Future Enhancements
+##  Future Enhancements
 
 * Support for multiple resume templates.
 * AI-powered resume rewriting.
 * Resume version history.
 * Cover letter generation.
 * Exporting customized optimization reports as PDF files.
-* Multi-language resume parsing support.
 
 ## Conclusion
 The AI-Resume-Analyzer successfully bridges the gap between job applicants and automated hiring filters. By leveraging modern web frameworks and deep data processing, it empowers users to present their professional history in the most optimized, ATS-friendly format possible.
 
-## 👤 Author
+## Author
 
 **Divya**
 
-Final Year B.Tech – Artificial Intelligence & Data Science
+B.Tech – Artificial Intelligence & Data Science
 
 GitHub:
 https://github.com/Divya-AIPython
 
-## 📄 License
+##  License
 
 
 This project is licensed under the MIT License. See the LICENSE file for details.
