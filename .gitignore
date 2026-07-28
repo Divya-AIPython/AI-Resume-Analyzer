@@ -3,4 +3,4 @@ __pycache__/
 .env
 uploads/
 *.pyc
-.streamlit/
+.streamlit/config.toml
